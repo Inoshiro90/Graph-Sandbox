@@ -1,0 +1,574 @@
+:root {
+	--bg: #080810;
+	--canvas-bg: #0b0b14;
+	--grid-line: rgba(255, 255, 255, 0.045);
+	--grid-bold: rgba(255, 255, 255, 0.09);
+	--gutter-bg: rgba(255, 255, 255, 0.018);
+	--gutter-border: rgba(255, 255, 255, 0.08);
+	--toolbar-bg: rgba(8, 8, 16, 0.97);
+	--toolbar-bd: rgba(255, 255, 255, 0.08);
+	--text: #d8d8e8;
+	--text-dim: #666680;
+	--accent: #00ffaa;
+	--accent-dim: rgba(0, 255, 170, 0.15);
+	--danger: #ff4466;
+	--handle-idle: rgba(200, 200, 220, 0.45);
+	--handle-hover: #00ffaa;
+	--card-r: 4px;
+	--shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+	--font: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+html,
+body {
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font);
+}
+
+body {
+	display: flex;
+	flex-direction: column;
+}
+
+/* ─────────────── TOOLBAR ─────────────── */
+#toolbar {
+	flex-shrink: 0;
+	height: 52px;
+	background: var(--toolbar-bg);
+	border-bottom: 1px solid var(--toolbar-bd);
+	display: flex;
+	align-items: center;
+	padding: 0 14px;
+	gap: 10px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	z-index: 100;
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+}
+#toolbar::-webkit-scrollbar {
+	display: none;
+}
+
+.t-sep {
+	width: 1px;
+	height: 28px;
+	background: var(--toolbar-bd);
+	flex-shrink: 0;
+}
+
+.btn {
+	font-family: var(--font);
+	font-size: 10.5px;
+	font-weight: 500;
+	letter-spacing: 0.06em;
+	white-space: nowrap;
+	padding: 5px 11px;
+	border-radius: 4px;
+	border: 1px solid transparent;
+	cursor: pointer;
+	transition: all 0.14s;
+	flex-shrink: 0;
+	line-height: 1;
+}
+
+.btn-add {
+	background: var(--accent);
+	color: #000;
+	border-color: var(--accent);
+	font-weight: 700;
+}
+.btn-add:hover {
+	filter: brightness(1.1);
+}
+.btn-add.mode-active {
+	background: transparent;
+	color: var(--accent);
+	border-color: var(--accent);
+}
+
+.btn-ghost {
+	background: transparent;
+	color: var(--text-dim);
+	border-color: rgba(255, 255, 255, 0.1);
+}
+.btn-ghost:hover {
+	color: var(--text);
+	border-color: rgba(255, 255, 255, 0.25);
+}
+.btn-ghost.active {
+	color: var(--accent);
+	border-color: var(--accent);
+	background: var(--accent-dim);
+}
+
+.btn-del {
+	background: transparent;
+	color: var(--danger);
+	border-color: rgba(255, 68, 102, 0.3);
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		opacity 0.14s,
+		all 0.14s;
+}
+.btn-del.visible {
+	opacity: 1;
+	pointer-events: auto;
+}
+.btn-del:hover {
+	background: rgba(255, 68, 102, 0.08);
+}
+
+.t-label {
+	font-size: 9px;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--text-dim);
+	flex-shrink: 0;
+}
+
+/* Color swatches */
+.swatch {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	cursor: pointer;
+	border: 2px solid transparent;
+	flex-shrink: 0;
+	transition:
+		transform 0.12s,
+		border-color 0.12s;
+	position: relative;
+}
+.swatch:hover {
+	transform: scale(1.25);
+}
+.swatch.sel {
+	border-color: #fff;
+	transform: scale(1.2);
+}
+
+/* Hint */
+#hint {
+	font-size: 9.5px;
+	color: var(--text-dim);
+	white-space: nowrap;
+	flex-shrink: 0;
+	letter-spacing: 0.04em;
+}
+
+/* ─────────────── STATUS BAR ─────────────── */
+#status-bar {
+	flex-shrink: 0;
+	height: 26px;
+	background: rgba(0, 0, 0, 0.55);
+	border-top: 1px solid rgba(255, 255, 255, 0.06);
+	display: flex;
+	align-items: center;
+	padding: 0 14px;
+	gap: 18px;
+	font-size: 9.5px;
+	color: var(--text-dim);
+	letter-spacing: 0.04em;
+	overflow: hidden;
+}
+
+.s-dot {
+	display: inline-block;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	margin-right: 5px;
+	vertical-align: middle;
+}
+.s-dot.green {
+	background: var(--accent);
+}
+.s-dot.yellow {
+	background: #f0c040;
+}
+.s-dot.red {
+	background: var(--danger);
+}
+
+/* ─────────────── CANVAS WRAPPER ─────────────── */
+#canvas-wrapper {
+	flex: 1;
+	overflow: auto;
+	position: relative;
+	background: var(--canvas-bg);
+	touch-action: pan-x pan-y;
+}
+
+#canvas-wrapper.mode-add {
+	cursor: crosshair;
+}
+#canvas-wrapper.mode-conn {
+	cursor: crosshair;
+}
+
+/* ─────────────── CANVAS ─────────────── */
+#canvas {
+	position: relative;
+	/* width + height set by JS */
+}
+
+/* ─────────────── GRID LAYER ─────────────── */
+#grid-layer {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 0;
+	overflow: hidden;
+}
+
+.gutter-band {
+	position: absolute;
+	top: 0;
+	height: 100%;
+	background: var(--gutter-bg);
+	border-left: 1px solid var(--gutter-border);
+	border-right: 1px solid var(--gutter-border);
+}
+
+.col-line {
+	position: absolute;
+	top: 0;
+	width: 1px;
+	height: 100%;
+	background: var(--grid-line);
+}
+
+.row-line {
+	position: absolute;
+	left: 0;
+	width: 100%;
+	height: 1px;
+	background: var(--grid-line);
+}
+
+.level-line {
+	position: absolute;
+	left: 0;
+	width: 100%;
+	height: 1px;
+	background: var(--grid-bold);
+}
+
+/* Debug overlays */
+.dbg-label {
+	position: absolute;
+	font-family: var(--font);
+	font-size: 7.5px;
+	color: rgba(0, 255, 170, 0.35);
+	pointer-events: none;
+	white-space: nowrap;
+	line-height: 1;
+}
+
+.dbg-snap-zone {
+	position: absolute;
+	border: 1px dashed rgba(0, 255, 170, 0.12);
+	background: rgba(0, 255, 170, 0.015);
+	border-radius: 2px;
+	pointer-events: none;
+}
+
+/* ─────────────── SVG EDGES ─────────────── */
+#edges-svg {
+	position: absolute;
+	top: 0;
+	left: 0;
+	overflow: visible;
+	pointer-events: none;
+	z-index: 5;
+}
+
+.e-path {
+	fill: none;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	pointer-events: stroke;
+	cursor: pointer;
+	transition:
+		stroke-width 0.12s,
+		opacity 0.12s;
+}
+.e-path:hover {
+	stroke-width: 2.5;
+}
+.e-path.e-sel {
+	stroke-width: 2px;
+	stroke-dasharray: 5 3;
+}
+
+.e-preview {
+	fill: none;
+	stroke-width: 1.5;
+	stroke-dasharray: 4 4;
+	pointer-events: none;
+	opacity: 0.6;
+	stroke-linecap: round;
+}
+
+/* ── Waypoint control circles ── */
+.wp-circle {
+	cursor: grab;
+	pointer-events: all;
+	transition: opacity 0.1s;
+	filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8));
+}
+.wp-circle:hover {
+	opacity: 0.85;
+}
+.wp-circle.wp-sel {
+	stroke-width: 3 !important;
+}
+
+/* Manual-mode edge indicator dashes handled via stroke-dasharray in JS */
+.e-path.e-manual {
+	stroke-dasharray: 6 2;
+}
+
+/* ─────────────── CLUSTERS LAYER ─────────────── */
+#clusters-layer {
+	position: absolute;
+	inset: 0;
+	z-index: 6;
+	pointer-events: none;
+}
+
+.cluster {
+	position: absolute;
+	pointer-events: all;
+	touch-action: none;
+	cursor: grab;
+	user-select: none;
+	-webkit-user-select: none;
+	z-index: 6;
+	transition: filter 0.15s;
+}
+.cluster.dragging {
+	cursor: grabbing;
+	z-index: 20;
+	filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.7));
+}
+.cluster.sel .c-card {
+	outline: 1px solid rgba(255, 255, 255, 0.45);
+	outline-offset: 0px;
+}
+
+.c-card {
+	position: absolute;
+	border-radius: var(--card-r);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	transition:
+		border-color 0.15s,
+		background 0.2s;
+	/* backdrop-filter: blur(2px); */
+}
+.c-card.primary {
+	border-radius: var(--card-r) var(--card-r) 2px 2px;
+}
+.c-card.secondary {
+	border-radius: 2px;
+}
+
+/* Cluster index badge (debug) */
+.c-badge {
+	position: absolute;
+	top: 2px;
+	left: 3px;
+	font-size: 7px;
+	color: rgba(255, 255, 255, 0.3);
+	pointer-events: none;
+	font-family: var(--font);
+	display: none;
+}
+
+/* Debug bounding box */
+.c-bbox {
+	position: absolute;
+	border: 1px dashed rgba(0, 255, 170, 0.4);
+	pointer-events: none;
+	border-radius: 2px;
+	display: none;
+}
+
+/* ─────────────── HANDLES ─────────────── */
+.handle {
+	position: absolute;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--handle-idle);
+	border: 1.5px solid rgba(255, 255, 255, 0.25);
+	cursor: crosshair;
+	transform: translate(-50%, -50%);
+	z-index: 15;
+	pointer-events: all;
+	transition:
+		background 0.1s,
+		border-color 0.1s,
+		transform 0.1s;
+}
+.handle:hover,
+.handle.h-src {
+	background: var(--accent);
+	border-color: var(--accent);
+	transform: translate(-50%, -50%) scale(1.45);
+	box-shadow: 0 0 8px rgba(0, 255, 170, 0.5);
+}
+.cluster.dragging .handle {
+	pointer-events: none;
+	opacity: 0.4;
+}
+
+/* ─────────────── SNAP INDICATOR ─────────────── */
+#snap-ind {
+	position: absolute;
+	border: 1.5px solid var(--accent);
+	border-radius: var(--card-r);
+	pointer-events: none;
+	z-index: 4;
+	opacity: 0;
+	transition:
+		opacity 0.12s,
+		left 0.06s,
+		top 0.06s,
+		border-color 0.12s;
+	box-shadow: 0 0 12px rgba(0, 255, 170, 0.2);
+}
+#snap-ind.vis {
+	opacity: 1;
+}
+#snap-ind.bad {
+	border-color: var(--danger);
+	box-shadow: 0 0 12px rgba(255, 68, 102, 0.2);
+}
+
+/* ─────────────── TOAST ─────────────── */
+#toast {
+	position: fixed;
+	bottom: 36px;
+	left: 50%;
+	transform: translateX(-50%) translateY(6px);
+	background: rgba(8, 8, 16, 0.92);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	color: var(--text);
+	padding: 7px 16px;
+	border-radius: 5px;
+	font-size: 10px;
+	letter-spacing: 0.05em;
+	opacity: 0;
+	pointer-events: none;
+	z-index: 500;
+	transition:
+		opacity 0.18s,
+		transform 0.18s;
+	white-space: nowrap;
+	backdrop-filter: blur(10px);
+}
+#toast.vis {
+	opacity: 1;
+	transform: translateX(-50%) translateY(0);
+}
+
+/* Mobile: ensure toolbar scrolls gracefully */
+@media (max-width: 600px) {
+	#toolbar {
+		padding: 0 10px;
+		gap: 8px;
+	}
+	.btn {
+		padding: 5px 9px;
+		font-size: 10px;
+	}
+	.swatch {
+		width: 16px;
+		height: 16px;
+	}
+}
+
+/* ─────────────── CANVAS INNER (zoom transform) ─────────────── */
+#canvas-inner {
+	position: absolute;
+	top: 0;
+	left: 0;
+	transform-origin: 0 0;
+	/* width + height set by JS to PX.GRID_W x PX.GRID_H */
+}
+
+/* ─────────────── BOX SELECTION ─────────────── */
+#box-sel {
+	position: absolute;
+	border: 1.5px dashed var(--accent);
+	background: rgba(0, 255, 170, 0.04);
+	pointer-events: none;
+	display: none;
+	z-index: 25;
+}
+
+/* ─────────────── MULTI-SELECT CLUSTER HIGHLIGHT ─────────────── */
+.cluster.multi-sel .c-card {
+	outline: 1px solid rgba(255, 255, 255, 0.7);
+	outline-offset: 0;
+}
+
+/* ─────────────── MINIMAP ─────────────── */
+#minimap-wrap {
+	position: fixed;
+	bottom: 32px;
+	right: 12px;
+	background: rgba(8, 8, 16, 0.92);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	border-radius: 6px;
+	overflow: hidden;
+	z-index: 200;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+	backdrop-filter: blur(10px);
+	cursor: pointer;
+	transition: opacity 0.2s;
+}
+#minimap-wrap:hover {
+	opacity: 0.95;
+}
+#minimap-header {
+	font-family: var(--font);
+	font-size: 7.5px;
+	letter-spacing: 0.14em;
+	color: var(--text-dim);
+	padding: 3px 7px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+#minimap-canvas {
+	display: block;
+}
+
+/* Undo/redo button states */
+#btn-undo,
+#btn-redo {
+	min-width: 28px;
+	text-align: center;
+	opacity: 0.35;
+	pointer-events: none;
+}
+#btn-undo.can-act,
+#btn-redo.can-act {
+	opacity: 1;
+	pointer-events: auto;
+}

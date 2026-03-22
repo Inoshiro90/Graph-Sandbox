@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Graph Layout Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles/style.css">
+</head>
+
+<body>
+
+  <!-- ████████ TOOLBAR ████████ -->
+  <div id="toolbar">
+    <button class="btn btn-add" id="btn-add">＋ Cluster</button>
+
+    <div class="t-sep"></div>
+
+    <button class="btn btn-ghost" id="btn-undo" title="Undo (Ctrl+Z)">↩</button>
+    <button class="btn btn-ghost" id="btn-redo" title="Redo (Ctrl+Y)">↪</button>
+
+    <div class="t-sep"></div>
+
+    <span class="t-label">Color</span>
+    <div id="palette" style="display:flex;align-items:center;gap:6px;flex-shrink:0;"></div>
+
+    <div class="t-sep"></div>
+
+    <button class="btn btn-ghost" id="btn-zoom-out" title="Zoom out (-)">－</button>
+    <span id="zoom-label"
+      style="font-size:9.5px;color:var(--text-dim);white-space:nowrap;flex-shrink:0;min-width:30px;text-align:center;">100%</span>
+    <button class="btn btn-ghost" id="btn-zoom-in" title="Zoom in (+)">＋</button>
+    <button class="btn btn-ghost" id="btn-zoom-fit" title="Fit view (F)">⊡ Fit</button>
+
+    <div class="t-sep"></div>
+
+    <button class="btn btn-ghost" id="btn-debug">Debug</button>
+    <button class="btn btn-ghost" id="btn-clr-edges">Clear Edges</button>
+    <button class="btn btn-ghost" id="btn-reset-edge" style="display:none">↺ Auto-route</button>
+    <button class="btn btn-ghost" id="btn-export">Export ↓</button>
+    <button class="btn btn-ghost" id="btn-import">Import ↑</button>
+    <input type="file" id="file-input" accept=".json" style="display:none">
+    <button class="btn btn-del" id="btn-del">Delete</button>
+
+    <div class="t-sep"></div>
+
+    <span id="hint">Click ＋ Cluster, then click on the grid</span>
+  </div>
+
+  <!-- ████████ CANVAS WRAPPER ████████ -->
+  <div id="canvas-wrapper">
+    <div id="canvas">
+      <div id="canvas-inner">
+        <div id="grid-layer"></div>
+        <svg id="edges-svg" xmlns="http://www.w3.org/2000/svg">
+          <g id="edges-g"></g>
+          <path id="e-preview" class="e-preview" d="" />
+        </svg>
+        <div id="clusters-layer"></div>
+        <div id="snap-ind"></div>
+        <div id="box-sel"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ████████ STATUS BAR ████████ -->
+  <div id="status-bar">
+    <span><span class="s-dot green"></span><span id="st-clusters">0 clusters</span></span>
+    <span><span id="st-edges">0 edges</span></span>
+    <span><span id="st-multisel"></span></span>
+    <span id="st-mode"><span class="s-dot green" id="mode-dot"></span><span id="mode-txt">ready</span></span>
+  </div>
+
+  <!-- ████████ MINIMAP ████████ -->
+  <div id="minimap-wrap">
+    <div id="minimap-header">MAP</div>
+    <canvas id="minimap-canvas" width="180" height="120"></canvas>
+  </div>
+
+  <div id="toast"></div>
+
+  
+  <script src="src/state.js"></script>
+  <script src="src/config.js"></script>
+  <script src="src/core/grid.js"></script>
+  <script src="src/features/boxSelection.js"></script>
+  <script src="src/features/clusters.js"></script>
+  <script src="src/features/edges.js"></script>
+  <script src="src/features/minimap.js"></script>
+  <script src="src/features/routing.js"></script>
+  <script src="src/features/zoom.js"></script>
+  <script src="src/ui/canvas.js"></script>
+  <script src="src/ui/keyboard.js"></script>
+  <script src="src/ui/toast.js"></script>
+  <script src="src/ui/toolbar.js"></script>
+  <script src="src/main.js"></script>
+</body>
+
+</html>
